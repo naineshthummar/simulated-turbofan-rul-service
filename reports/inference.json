@@ -1,0 +1,10 @@
+{
+  "model": {
+    "model_version": "20261219T153915Z-b4054076"
+  },
+  "requests": 500,
+  "excluded": 20,
+  "concurrency": 1,
+  "measurement": "Server timed feature-ready call on first ten FD001 test rows, milliseconds",
+  "p95_ms": 0.022557677584700286
+}

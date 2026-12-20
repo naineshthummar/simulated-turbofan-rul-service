@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-12-19T15:40:18.273484+00:00",
+  "benchmark": "HTTP endpoint, client-observed wall time; includes serialization/network/queueing",
+  "url": "http://127.0.0.1:8765/api/infer",
+  "method": "POST",
+  "requests": 1000,
+  "warmup_requests_excluded": 50,
+  "concurrency": 8,
+  "elapsed_seconds": 0.35618458403041586,
+  "completed_requests_per_second": 2807.5330736790293,
+  "successes": 1000,
+  "errors": 0,
+  "error_rate": 0.0,
+  "successful_latency_ms": {
+    "p50": 2.8215205238666385,
+    "p95": 3.5552958259359,
+    "p99": 4.195029179099946,
+    "mean": 2.837933902919758
+  },
+  "all_request_latency_ms": {
+    "p50": 2.8215205238666385,
+    "p95": 3.5552958259359,
+    "p99": 4.195029179099946
+  },
+  "status_counts": {
+    "200": 1000
+  },
+  "first_errors": [],
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.13.18"
+  },
+  "limitations": [
+    "Single-client closed-loop test; not an open-loop capacity estimate.",
+    "HTTP connection is opened per request; this is not isolated model inference latency.",
+    "Record API model version, data provenance, and server settings alongside this file."
+  ]
+}

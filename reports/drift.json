@@ -1,0 +1,12 @@
+{
+  "source": "NASA C-MAPSS FD001 (simulated replay)",
+  "version": "20261219T153954Z-ebf1c53f",
+  "windows": 102,
+  "protocol": "Non-overlapping paired blocks in cycle/unit order from truncated test fleet. Warm up 64 rows, then monitor 64 rows with or without +4 training SD on sensor 2. Count any alarm in the monitoring interval. Unmodified controls include natural degradation.",
+  "window_rows": 64,
+  "injected_detections": 102,
+  "detection_rate": 1.0,
+  "control_alarms": 0,
+  "control_alarm_rate": 0.0,
+  "median_delay_rows_detected_only": 49.0
+}
