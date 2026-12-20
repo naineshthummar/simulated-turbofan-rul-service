@@ -1,6 +1,13 @@
 # Simulated turbofan RUL service
 
-**Capped test RMSE over five seeds · FD001 12.99 ± 0.35 cycles · FD002 13.50 ± 0.21 cycles** · [Results](#benchmark-results)
+**Official test RMSE in cycles** · Mean ± sample SD over five training seeds on one fixed engine split.
+
+| Fleet | Original NASA labels | Labels capped at 125 |
+|---|---:|---:|
+| FD001 | 14.07 ± 0.28 | 12.99 ± 0.35 |
+| FD002 | 25.23 ± 0.30 | 13.50 ± 0.21 |
+
+[Full results](#benchmark-results) · [Validation across engine folds](docs/validation.md)
 
 Estimate remaining useful life, inspect alerts and monitor drift during simulated replay of NASA C-MAPSS turbofan telemetry.
 
@@ -43,7 +50,7 @@ PI_DATA=data/fd002 PI_ARTIFACTS=artifacts/fd002 PI_AUTOREPLAY=1 uvicorn predicti
 
 ## Benchmark results
 
-Each entry is the mean ± sample standard deviation over five training seeds (42–46) on a fixed engine split. Each model predicts once per engine at its last observed cycle. Both label policies use the same predictions.
+Each entry is the mean ± sample standard deviation over five training seeds (42–46) on a fixed engine split. Each model predicts once per engine at its last observed cycle. Both label policies use the same predictions, bounded to 0–125 cycles. Compare RMSE only with studies using the same label policy. The SD measures training randomness on this split. The separate five-fold analysis measures variation in validation MAE across engine groups.
 
 | Official fleet | Labels | MAE (cycles) | RMSE (cycles) | NASA score |
 |---|---|---:|---:|---:|
