@@ -4,14 +4,30 @@ Estimate remaining useful life (RUL) in engine cycles, inspect alerts, and monit
 
 ## Official test results
 
-Each run uses a separate model, seed 42, 25 epochs and one final prediction per engine. Training targets and service estimates are limited to 0–125 cycles. Evaluation retains the original labels, including values above 125. Lead times use actual time to failure.
+Each model uses seed 42, 25 epochs and one final prediction per engine. Training targets and predictions are bounded to 0–125 cycles. Both rows per fleet use identical predictions. Only the reference label changes.
 
-| Subset | Engines | MAE (cycles) | RMSE (cycles) | NASA score |
-|---|---:|---:|---:|---:|
-| [FD001](reports/fd001-125.json) | 100 | 15.30 | 20.88 | 2,303.66 |
-| [FD002](reports/fd002-125.json) | 259 | 20.24 | 29.02 | 12,285.25 |
+| Subset | Engines | Reference | MAE (cycles) | RMSE (cycles) | NASA score |
+|---|---:|---|---:|---:|---:|
+| [FD001](reports/fd001-125.json) | 100 | Original | 10.48 | 13.89 | 307.63 |
+| FD001 | 100 | Capped at 125 | 9.41 | 12.83 | 282.53 |
+| [FD002](reports/fd002-125.json) | 259 | Original | 18.32 | 27.10 | 8,232.81 |
+| FD002 | 259 | Capped at 125 | 10.82 | 15.39 | 1,554.55 |
+
+On FD002, 57 of 259 labels exceed 125. Even perfect predictions up to the cap would give RMSE 18.32 against the original labels, computed as the root mean square of max(label − 125, 0). Compare results only under matching label policies and fleet sizes.
 
 For error d = prediction − truth, sum exp(−d/13) − 1 for early predictions and exp(d/10) − 1 otherwise. Lower is better. The score penalizes late warnings more heavily and scales with fleet size. Reports without the -125 suffix describe the earlier uncapped release.
+
+## Validation and model selection
+
+The table shows engine-balanced validation MAE in cycles. Run `python scripts/compare_windows.py` after importing both datasets. It reads only the training files and selects no examples from the official test fleets. Each column uses the same split and network.
+
+| Preprocessing | 10 cycles | 30 cycles | 60 cycles |
+|---|---:|---:|---:|
+| FD001 global | 11.61 | 8.02 | **6.92** |
+| FD002 global | 13.06 | 13.70 | 13.88 |
+| FD002 per condition | 13.14 | **9.74** | 10.30 |
+
+The lowest validation MAE sets each default window. Internal held-out test MAE was 7.03 for FD001 and 11.88 for FD002. The training-mean baseline scored 36.95 and 36.94 on validation. The gate compares engine-balanced MAE with capped labels for both the candidate and baseline. The split fingerprint includes the scoring policy. Use a fresh artifact directory when moving from an uncapped validation registry.
 
 ## Run locally
 
@@ -52,7 +68,7 @@ PI_DATA=data/fd002 PI_ARTIFACTS=artifacts/fd002 PI_AUTOREPLAY=1 uvicorn predicti
 
 ## Experiment and deployment policy
 
-The 70/15/15 development split assigns each engine to one group. The PyTorch network receives each sensor’s current value, trailing mean and slope over up to ten observations. Normalization and drift reference samples use training units only. Evaluate trajectory MAE by averaging each engine’s mean absolute error equally. Separately, evaluate the last prediction for each of the truncated NASA test units against its supplied remaining-life label.
+The 70/15/15 development split assigns each engine to one group. The PyTorch network receives each sensor’s current value, trailing mean and slope over up to 60 observations for FD001 and 30 for FD002. For FD002, rounding the first operating setting separates six groups (0, 10, 20, 25, 35, 42). Each row is standardized with its group's training sensor means and scales before rolling features are computed. Unknown groups are rejected. The registry stores these statistics for batch and streaming inference. Drift monitoring tracks raw sensor distributions, so changes in the operating mix can still trigger drift warnings. Normalization and drift reference samples use training units only. Evaluate trajectory MAE by averaging each engine’s mean absolute error equally. Separately, evaluate the last prediction for each of the truncated NASA test units against its supplied remaining-life label.
 
 A positive alert means predicted RUL at most 30 cycles. Precision is the fraction of positive rows with true RUL at most 30. Median lead measures cycles remaining at each alerted engine’s first alarm, including premature alarms. Report coverage alongside it because missed units have no first alarm. Use complete trajectories for these metrics.
 

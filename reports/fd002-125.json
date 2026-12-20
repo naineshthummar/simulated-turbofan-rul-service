@@ -3,53 +3,62 @@
   "source": "NASA C-MAPSS FD002 (simulated replay)",
   "seed": 42,
   "epochs": 25,
-  "window": 10,
+  "window": 30,
   "rul_cap": 125,
+  "evaluation_policy": "capped-validation-v2",
   "metrics": {
     "validation": {
-      "unit_held_out_mae": 31.479593179164787,
-      "row_mae": 33.78606414794922,
+      "uncapped_row_mae": 30.8092041015625,
+      "unit_held_out_mae": 9.743882717230381,
+      "row_mae": 9.326225280761719,
       "units": 39,
       "rows": 8166,
       "alerts": {
-        "alert_precision": 0.9080882352941176,
-        "alert_recall": 0.8172043010752689,
-        "false_positive_rows": 100,
-        "false_negative_rows": 221,
-        "positive_alert_rows": 1088,
-        "true_positive_rows": 988,
+        "alert_precision": 0.9259259259259259,
+        "alert_recall": 0.9098428453267163,
+        "false_positive_rows": 88,
+        "false_negative_rows": 109,
+        "positive_alert_rows": 1188,
+        "true_positive_rows": 1100,
         "alerted_units": 39,
         "total_units": 39,
-        "median_first_alert_lead_cycles": 27.0,
+        "median_first_alert_lead_cycles": 31.0,
         "horizon_cycles": 30,
         "precision_definition": "row-level P(actual RUL <= horizon | predicted RUL <= horizon)",
         "lead_time_definition": "true RUL at first alarm per alerted run-to-failure unit; missed units excluded and reported"
       }
     },
     "test": {
-      "unit_held_out_mae": 33.52731848985721,
-      "row_mae": 36.40577697753906,
+      "uncapped_row_mae": 32.12509536743164,
+      "unit_held_out_mae": 11.88007025840955,
+      "row_mae": 11.651616096496582,
       "units": 39,
       "rows": 8070,
       "alerts": {
-        "alert_precision": 0.8457538994800693,
-        "alert_recall": 0.8072787427626137,
-        "false_positive_rows": 178,
-        "false_negative_rows": 233,
-        "positive_alert_rows": 1154,
-        "true_positive_rows": 976,
+        "alert_precision": 0.9057547956630525,
+        "alert_recall": 0.8982630272952854,
+        "false_positive_rows": 113,
+        "false_negative_rows": 123,
+        "positive_alert_rows": 1199,
+        "true_positive_rows": 1086,
         "alerted_units": 39,
         "total_units": 39,
-        "median_first_alert_lead_cycles": 28.0,
+        "median_first_alert_lead_cycles": 33.0,
         "horizon_cycles": 30,
         "precision_definition": "row-level P(actual RUL <= horizon | predicted RUL <= horizon)",
         "lead_time_definition": "true RUL at first alarm per alerted run-to-failure unit; missed units excluded and reported"
       }
     },
+    "official_test_capped": {
+      "endpoint_mae": 10.821216545970284,
+      "endpoint_rmse": 15.389795847889028,
+      "nasa_score": 1554.5514494723711,
+      "units": 259
+    },
     "official_test": {
-      "endpoint_mae": 20.2443463811543,
-      "endpoint_rmse": 29.018147620795762,
-      "nasa_score": 12285.252862312727,
+      "endpoint_mae": 18.315425040178777,
+      "endpoint_rmse": 27.099244176400973,
+      "nasa_score": 8232.813917377625,
       "units": 259,
       "namespace": "official test fleet (independent of development train-file split)",
       "alerts_evaluated": false,
@@ -65,5 +74,13 @@
       "test_metrics_used": false
     }
   },
-  "validation_baseline_mae": 55.35633087158203
+  "validation_baseline_mae": 36.93524932861328,
+  "condition_keys": [
+    "0",
+    "10",
+    "20",
+    "25",
+    "35",
+    "42"
+  ]
 }

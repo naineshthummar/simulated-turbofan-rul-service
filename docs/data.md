@@ -39,3 +39,7 @@ Citation: A. Saxena and K. Goebel (2008), *Turbofan Engine Degradation Simulatio
 - Alert precision must state its event definition and denominator. Lead time is measured in observed engine cycles, not real wall-clock hours. An absence of alerts produces an undefined precision, not a perfect score.
 - Drift evaluation uses a defined injected shift experiment and stable control windows. Detection rate, false-positive rate, and delay require their own labels and counts; a live drift flag alone is not a measured detection performance result.
 - Never infer operational safety or maintenance readiness from this portfolio benchmark.
+
+## Scoring policy v2
+
+Training, validation, internal test regression errors and the validation baseline use min(actual RUL, 125). The promotion gate uses the mean of per-engine MAEs. The diagnostic `uncapped_row_mae` weights each row equally and uses original labels. Alert lead times always use actual cycles to failure. Official endpoint metrics use original labels in `official_test` and capped labels in `official_test_capped`. Neither determines promotion.

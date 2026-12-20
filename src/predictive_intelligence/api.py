@@ -66,7 +66,7 @@ class Fleet:
         version = self.registry.state()['champion']
         if version:
             self.model, self.norm, self.meta = self.registry.load_version(version)
-            self.features = WindowFeatures(self.meta['window'])
+            self.features = WindowFeatures(self.meta['window'], self.meta.get('conditions'))
             self.detector = DriftDetector(self.meta['reference_sensors'])
 
     def ready(self):
@@ -132,7 +132,7 @@ class Fleet:
                     self.latest.clear()
                     self.alerts.clear()
                     self.history.clear()
-                    self.features = WindowFeatures(self.meta['window'])
+                    self.features = WindowFeatures(self.meta['window'], self.meta.get('conditions'))
                     self.detector = DriftDetector(self.meta['reference_sensors'])
             for event in rows[self.cursor:self.cursor + limit]:
                 self.ingest(event, 'native')
@@ -191,7 +191,7 @@ def infer(body: Sample | Batch):
     rows = body.events if isinstance(body, Batch) else [body]
     if len({(e.unit_id, e.source) for e in rows}) != 1:
         raise HTTPException(422, 'A prediction window requires a single unit and source')
-    window = WindowFeatures(fleet.meta['window'])
+    window = WindowFeatures(fleet.meta['window'], fleet.meta.get('conditions'))
     try:
         for row in rows:
             vector = window.update(row.event())

@@ -58,7 +58,7 @@ def main():
     demo.add_argument('--units', type=int, default=30)
     training = commands.add_parser('train')
     training.add_argument('--epochs', type=int, default=25)
-    training.add_argument('--window', type=int, default=10)
+    training.add_argument('--window', type=int, help='Default 60 for FD001, 30 for FD002')
     training.add_argument('--mlflow-uri')
     for command in (demo, training):
         command.add_argument('--seed', type=int, default=42)
