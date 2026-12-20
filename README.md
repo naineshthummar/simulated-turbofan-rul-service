@@ -1,6 +1,17 @@
-# Real-Time Predictive Intelligence Platform
+# Simulated turbofan RUL service
 
-Estimate remaining useful life (RUL) in engine cycles, inspect alerts, and monitor distribution shifts during **simulated telemetry replay**. The source is NASA’s C-MAPSS FD001 turbofan simulation. There is no live machinery connection.
+Estimate remaining useful life (RUL) in engine cycles, inspect alerts, and monitor distribution shifts during **simulated telemetry replay**. The source is NASA’s C-MAPSS FD001 and FD002 turbofan simulations. There is no live machinery connection.
+
+## Official test results
+
+Each run uses a separate model, seed 42, 25 epochs and one final prediction per engine. Training targets and service estimates are limited to 0–125 cycles. Evaluation retains the original labels, including values above 125. Lead times use actual time to failure.
+
+| Subset | Engines | MAE (cycles) | RMSE (cycles) | NASA score |
+|---|---:|---:|---:|---:|
+| [FD001](reports/fd001-125.json) | 100 | 15.30 | 20.88 | 2,303.66 |
+| [FD002](reports/fd002-125.json) | 259 | 20.24 | 29.02 | 12,285.25 |
+
+For error d = prediction − truth, sum exp(−d/13) − 1 for early predictions and exp(d/10) − 1 otherwise. Lower is better. The score penalizes late warnings more heavily and scales with fleet size. Reports without the -125 suffix describe the earlier uncapped release.
 
 ## Run locally
 
@@ -27,9 +38,21 @@ Open [the dashboard](http://127.0.0.1:8000), [API docs](http://127.0.0.1:8000/do
 
 For an offline smoke test after package installation, run `pi demo --output data/demo`, then `pi train --data data/demo --artifacts artifacts/demo`. Add `--artifacts artifacts/demo` to promotion and set PI_DATA=data/demo and PI_ARTIFACTS=artifacts/demo when serving. Generated fixtures have independent fleets and should only be used for testing.
 
+## Run FD002 separately
+
+Keep each subset in its own directory and use a fresh registry for capped models. For an existing archive, add `--archive data/raw/cmapss-source.zip` to the download command.
+
+```sh
+python scripts/download_data.py --subset FD002 --output data/fd002
+pi train --data data/fd002 --artifacts artifacts/fd002 --epochs 25
+# After reviewing a passing candidate, substitute its version below.
+pi promote --artifacts artifacts/fd002 --version VERSION --approve VERSION
+PI_DATA=data/fd002 PI_ARTIFACTS=artifacts/fd002 PI_AUTOREPLAY=1 uvicorn predictive_intelligence.api:app --host 127.0.0.1 --port 8002 --workers 1
+```
+
 ## Experiment and deployment policy
 
-The 70/15/15 development split assigns each engine to one group. The PyTorch network receives each sensor’s current value, trailing mean and slope over up to ten observations. Normalization and drift reference samples use training units only. Evaluate trajectory MAE by averaging each engine’s mean absolute error equally. Separately, evaluate the last prediction for each of the 100 truncated NASA test units against its supplied remaining-life label.
+The 70/15/15 development split assigns each engine to one group. The PyTorch network receives each sensor’s current value, trailing mean and slope over up to ten observations. Normalization and drift reference samples use training units only. Evaluate trajectory MAE by averaging each engine’s mean absolute error equally. Separately, evaluate the last prediction for each of the truncated NASA test units against its supplied remaining-life label.
 
 A positive alert means predicted RUL at most 30 cycles. Precision is the fraction of positive rows with true RUL at most 30. Median lead measures cycles remaining at each alerted engine’s first alarm, including premature alarms. Report coverage alongside it because missed units have no first alarm. Use complete trajectories for these metrics.
 

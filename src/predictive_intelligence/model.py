@@ -8,7 +8,7 @@ import uuid
 import numpy as np
 import torch
 from torch import nn
-from .data import read_cmapss, split_units, labels_from_run_to_failure, test_endpoint_labels, dataset_source
+from .data import dataset_id, read_cmapss, split_units, labels_from_run_to_failure, test_endpoint_labels, dataset_source
 from .features import offline_features
 from .monitoring import alert_metrics
 
@@ -41,6 +41,17 @@ class RULModel(nn.Module):
         return self.network(x).squeeze(-1)
 
 
+RUL_CAP = 125
+
+
+def endpoint_metrics(errors):
+    """Signed errors are predicted minus observed cycles, one per engine."""
+    d = np.asarray(errors, dtype=np.float64)
+    return {'endpoint_mae': float(np.abs(d).mean()),
+            'endpoint_rmse': float(np.sqrt(np.mean(d ** 2))),
+            'nasa_score': float(np.expm1(np.where(d < 0, -d / 13, d / 10)).sum())}
+
+
 def predict(model, normalizer, features):
     values = np.asarray(features, dtype=np.float32)
     if values.ndim == 1:
@@ -49,7 +60,7 @@ def predict(model, normalizer, features):
         raise ValueError('Expected 63 feature columns')
     with torch.inference_mode():
         results = model(torch.from_numpy(normalizer.transform(values))).numpy() * 100.
-    return np.maximum(results, 0.)
+    return np.clip(results, 0., RUL_CAP)
 
 
 def evaluate(model, normalizer, events, truth, window=10):
@@ -72,12 +83,12 @@ def train(data_dir, artifacts, epochs=25, seed=42, window=10, mlflow_uri=None, m
     torch.set_num_threads(2)
     data_dir, artifacts = Path(data_dir), Path(artifacts)
     source = dataset_source(data_dir)
-    all_events = read_cmapss(data_dir / 'train_FD001.txt', source)
+    all_events = read_cmapss(data_dir / f'train_{dataset_id(data_dir)}.txt', source)
     groups = split_units(all_events, seed)
     train_events = groups['train']
     features = offline_features(train_events, window)
     normalizer = Normalizer.fit(features)
-    targets = labels_from_run_to_failure(train_events)
+    targets = np.minimum(labels_from_run_to_failure(train_events), RUL_CAP)
     x, y = torch.from_numpy(normalizer.transform(features)), torch.from_numpy(targets / 100.)
     model = RULModel()
     optimizer = torch.optim.Adam(model.parameters(), lr=.003)
@@ -103,19 +114,19 @@ def train(data_dir, artifacts, epochs=25, seed=42, window=10, mlflow_uri=None, m
     constant = float(targets.mean())
     val_units = np.array([e.unit_id for e in validation_events])
     baseline = float(np.mean([np.abs(val_truth[val_units == u] - constant).mean() for u in np.unique(val_units)]))
-    official = read_cmapss(data_dir / 'test_FD001.txt', source)
-    labels = test_endpoint_labels(data_dir / 'RUL_FD001.txt', official)
+    official = read_cmapss(data_dir / f'test_{dataset_id(data_dir)}.txt', source)
+    labels = test_endpoint_labels(data_dir / f'RUL_{dataset_id(data_dir)}.txt', official)
     official_predictions = predict(model, normalizer, offline_features(official, window))
     last_positions = {}
     for i, event in enumerate(official):
         last_positions[event.unit_id] = i
-    endpoint_error = [abs(float(official_predictions[i]) - labels[unit]) for unit, i in last_positions.items()]
-    results['official_test'] = {'endpoint_mae': float(np.mean(endpoint_error)), 'units': len(labels),
+    endpoint_error = [float(official_predictions[i]) - labels[unit] for unit, i in last_positions.items()]
+    results['official_test'] = {**endpoint_metrics(endpoint_error), 'units': len(labels),
                                 'namespace': 'official test fleet (independent of development train-file split)',
                                 'alerts_evaluated': False, 'reason': 'truncated sequences are censored; failures are not observed'}
     version = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()) + '-' + uuid.uuid4().hex[:8]
     split_ids = {name: sorted({e.unit_id for e in events}) for name, events in groups.items()}
-    fingerprint = hashlib.sha256((data_dir / 'train_FD001.txt').read_bytes() + json.dumps(split_ids, sort_keys=True).encode()).hexdigest()
+    fingerprint = hashlib.sha256((data_dir / f'train_{dataset_id(data_dir)}.txt').read_bytes() + json.dumps([split_ids, RUL_CAP], sort_keys=True).encode()).hexdigest()
     val_mae = results['validation']['unit_held_out_mae']
     reasons = []
     if not np.isfinite(val_mae) or val_mae > max_validation_mae:
@@ -130,7 +141,7 @@ def train(data_dir, artifacts, epochs=25, seed=42, window=10, mlflow_uri=None, m
             reasons.append('Champion and candidate split fingerprints differ; manual experimental redesign required')
         elif val_mae > champion['metrics']['validation']['unit_held_out_mae']:
             reasons.append('Candidate validation MAE regresses relative to champion')
-    metadata = {'version': version, 'source': source, 'simulated_stream': True, 'seed': seed,
+    metadata = {'subset': dataset_id(data_dir), 'rul_cap': RUL_CAP, 'version': version, 'source': source, 'simulated_stream': True, 'seed': seed,
                 'epochs': epochs, 'window': window, 'feature_size': 63, 'train_units': split_ids['train'],
                 'split_unit_ids': split_ids, 'split_fingerprint': fingerprint,
                 'normalizer': {'mean': normalizer.mean.tolist(), 'scale': normalizer.scale.tolist()},
@@ -151,6 +162,8 @@ def train(data_dir, artifacts, epochs=25, seed=42, window=10, mlflow_uri=None, m
         with mlflow.start_run() as run:
             mlflow.log_params({'seed': seed, 'epochs': epochs, 'window': window, 'source': source, 'split_fingerprint': fingerprint})
             mlflow.log_metrics({'validation_unit_mae': val_mae, 'internal_test_unit_mae': results['test']['unit_held_out_mae'],
+                                'official_endpoint_rmse': results['official_test']['endpoint_rmse'],
+                                'official_nasa_score': results['official_test']['nasa_score'],
                                 'official_endpoint_mae': results['official_test']['endpoint_mae']})
             logged = mlflow.pytorch.log_model(model, name='rul-model', input_example=x[:2].numpy(),
                                              pip_requirements=[f'torch=={torch.__version__}', f'numpy=={np.__version__}'])

@@ -4,9 +4,9 @@ This portfolio system predicts remaining useful life (RUL) from **simulated stre
 
 ## Data and leakage controls
 
-- Parse FD001 rows as unit, cycle, three operating settings, and 21 sensor values; reject malformed/non-finite rows and duplicate or non-increasing cycles within a unit.
-- Training and validation units are disjoint. Official FD001 test units are a separate split, even where numeric IDs overlap training IDs; dataset/split namespaces prevent overlap mistakes.
-- Training labels are each training unit's last cycle minus current cycle. Official test RUL labels are remaining life at the last observed cycle, so an earlier row's label additionally includes the remaining observed cycles.
+- Parse FD001 or FD002 rows as unit, cycle, three operating settings, and 21 sensor values; reject malformed/non-finite rows and duplicate or non-increasing cycles within a unit.
+- Training and validation units are disjoint. Official FD001 and FD002 test units are a separate split, even where numeric IDs overlap training IDs; dataset/split namespaces prevent overlap mistakes.
+- Training labels are each training unit's last cycle minus current cycle, capped at 125. Official test RUL labels are remaining life at the last observed cycle, so an earlier row's label additionally includes the remaining observed cycles.
 - Fit normalization only on training units. Every rolling feature uses the current and previous cycles of its unit, never future rows, final lifetime, or a target-derived value.
 - Online and offline features for an identical prefix agree. Held-out unit-level reporting declares whether MAE is macro-averaged over units, endpoint-only, or event-weighted; those quantities are not interchangeable.
 

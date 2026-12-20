@@ -1,0 +1,69 @@
+{
+  "subset": "FD001",
+  "source": "NASA C-MAPSS FD001 (simulated replay)",
+  "seed": 42,
+  "epochs": 25,
+  "window": 10,
+  "rul_cap": 125,
+  "metrics": {
+    "validation": {
+      "unit_held_out_mae": 30.42990214029948,
+      "row_mae": 33.025848388671875,
+      "units": 15,
+      "rows": 3160,
+      "alerts": {
+        "alert_precision": 0.9318181818181818,
+        "alert_recall": 0.8817204301075269,
+        "false_positive_rows": 30,
+        "false_negative_rows": 55,
+        "positive_alert_rows": 440,
+        "true_positive_rows": 410,
+        "alerted_units": 15,
+        "total_units": 15,
+        "median_first_alert_lead_cycles": 32.0,
+        "horizon_cycles": 30,
+        "precision_definition": "row-level P(actual RUL <= horizon | predicted RUL <= horizon)",
+        "lead_time_definition": "true RUL at first alarm per alerted run-to-failure unit; missed units excluded and reported"
+      }
+    },
+    "test": {
+      "unit_held_out_mae": 29.449375534057616,
+      "row_mae": 32.170494079589844,
+      "units": 15,
+      "rows": 3064,
+      "alerts": {
+        "alert_precision": 0.901565995525727,
+        "alert_recall": 0.8666666666666667,
+        "false_positive_rows": 44,
+        "false_negative_rows": 62,
+        "positive_alert_rows": 447,
+        "true_positive_rows": 403,
+        "alerted_units": 15,
+        "total_units": 15,
+        "median_first_alert_lead_cycles": 31.0,
+        "horizon_cycles": 30,
+        "precision_definition": "row-level P(actual RUL <= horizon | predicted RUL <= horizon)",
+        "lead_time_definition": "true RUL at first alarm per alerted run-to-failure unit; missed units excluded and reported"
+      }
+    },
+    "official_test": {
+      "endpoint_mae": 15.296445302963257,
+      "endpoint_rmse": 20.884504948448612,
+      "nasa_score": 2303.6641374490982,
+      "units": 100,
+      "namespace": "official test fleet (independent of development train-file split)",
+      "alerts_evaluated": false,
+      "reason": "truncated sequences are censored; failures are not observed"
+    }
+  },
+  "gate": {
+    "passed": true,
+    "reasons": [],
+    "policy": {
+      "max_validation_mae": 45.0,
+      "min_improvement_fraction": 0.0,
+      "test_metrics_used": false
+    }
+  },
+  "validation_baseline_mae": 55.769412994384766
+}

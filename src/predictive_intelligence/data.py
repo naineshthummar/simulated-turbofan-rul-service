@@ -79,6 +79,13 @@ def test_endpoint_labels(path, events):
     return {unit: float(value) for unit, value in zip(ids, values)}
 
 
+def dataset_id(directory):
+    subsets = [s for s in ('FD001', 'FD002') if (Path(directory) / f'train_{s}.txt').is_file()]
+    if len(subsets) != 1:
+        raise ValueError('Use one FD001 or FD002 training set per directory')
+    return subsets[0]
+
+
 def dataset_source(directory):
     manifest = Path(directory) / 'manifest.json'
     if manifest.exists():

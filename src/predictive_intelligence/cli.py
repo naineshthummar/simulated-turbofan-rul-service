@@ -4,14 +4,14 @@ import json
 from pathlib import Path
 import time
 
-from .data import dataset_source, generate_demo, read_cmapss
+from .data import dataset_id, dataset_source, generate_demo, read_cmapss
 
 
 def replay(args):
     import httpx
     if not 1 <= args.limit <= 100000 or not 0 <= args.interval <= 60:
         raise ValueError('Specify 1–100000 events and 0–60 seconds between events')
-    events = read_cmapss(args.data / 'test_FD001.txt', dataset_source(args.data))
+    events = read_cmapss(args.data / f'test_{dataset_id(args.data)}.txt', dataset_source(args.data))
     ordered = sorted(events, key=lambda e: (e.cycle, e.unit_id))[:args.limit]
     if args.transport == 'kafka':
         from kafka import KafkaProducer

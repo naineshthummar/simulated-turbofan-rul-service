@@ -2,7 +2,7 @@
 
 The telemetry stream is a **simulated replay**, never a live equipment connection. NASA C-MAPSS itself consists of simulated turbofan degradation trajectories. A separate generated demo fixture is available only for local smoke tests; fixture results must never be reported as NASA benchmark results.
 
-## NASA FD001 import
+## NASA FD001 and FD002 import
 
 The NASA dataset catalog entry `cmapss-jet-engine-simulated-data` lists the official legacy archive at:
 
@@ -14,7 +14,7 @@ Archive SHA-256 verified during this project setup:
 
 `74bef434a34db25c7bf72e668ea4cd52afe5f2cf8e44367c55a82bfd91a5a34f`
 
-The NASA PCoE page's S3 link returned HTTP 403 at setup time; the catalog's NASA-hosted legacy archive succeeded. The import script defaults to that official URL and known checksum, extracts only `train_FD001.txt`, `test_FD001.txt`, and `RUL_FD001.txt` into fixed basenames, and records source, timestamp, archive hash, and file hashes in `manifest.json`. It never executes archive content or extracts archive paths.
+The NASA PCoE page's S3 link returned HTTP 403 at setup time; the catalog's NASA-hosted legacy archive succeeded. The import script defaults to that official URL and known checksum, extracts only `train_FD00*.txt`, `test_FD00*.txt`, and `RUL_FD00*.txt` into fixed basenames, and records source, timestamp, archive hash, and file hashes in `manifest.json`. It never executes archive content or extracts archive paths.
 
 ```sh
 python scripts/download_data.py --output data/cmapss
@@ -33,7 +33,7 @@ Citation: A. Saxena and K. Goebel (2008), *Turbofan Engine Degradation Simulatio
 - Split complete engine units, never randomly split overlapping windows.
 - Fit normalization only on training units; the held-out validation and official test units must not influence preprocessing or training.
 - Features must use only the current and previous sensor cycles of the same engine.
-- Official FD001 test sequences stop before failure. The supplied `RUL_FD001.txt` values are the true remaining life at each unit's last observed cycle; do not assume the final observed cycle is failure.
+- Official FD001 and FD002 test sequences stop before failure. The supplied `RUL_FD00*.txt` values are the true remaining life at each unit's last observed cycle; do not assume the final observed cycle is failure.
 - Keep validation metrics for model selection/promotion separate from final test reporting.
 - Report engine-balanced window MAE and official test endpoint MAE with units and sample counts. They answer different questions and are not directly interchangeable.
 - Alert precision must state its event definition and denominator. Lead time is measured in observed engine cycles, not real wall-clock hours. An absence of alerts produces an undefined precision, not a perfect score.

@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import numpy as np
-from predictive_intelligence.data import read_cmapss, dataset_source
+from predictive_intelligence.data import dataset_id, read_cmapss, dataset_source
 from predictive_intelligence.monitoring import DriftDetector
 
 
@@ -17,7 +17,7 @@ def main():
     source = dataset_source(args.data)
     if meta['source'] != source:
         raise ValueError('Candidate source and evaluation source differ')
-    events = read_cmapss(args.data / 'test_FD001.txt', source)
+    events = read_cmapss(args.data / f'test_{dataset_id(args.data)}.txt', source)
     rows = np.array([e.sensors for e in sorted(events, key=lambda e: (e.cycle, e.unit_id))])
     reference = meta['reference_sensors']
     width = DriftDetector(reference).window

@@ -4,7 +4,7 @@ This is a local portfolio system for predictive maintenance experimentation. Str
 
 ```mermaid
 flowchart LR
-    A[NASA C-MAPSS FD001 files] --> B[Ordered simulated replay]
+    A[NASA C-MAPSS FD001 or FD002 files] --> B[Ordered simulated replay]
     B --> C[Kafka telemetry topic, one partition]
     C --> D[Consumer: acknowledge after API success]
     B -. native demo HTTP .-> E[FastAPI ingestion]

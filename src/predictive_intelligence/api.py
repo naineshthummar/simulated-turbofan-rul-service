@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse, Response
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, generate_latest, CONTENT_TYPE_LATEST
 from pydantic import BaseModel, ConfigDict, Field
 
-from .data import Event, read_cmapss, dataset_source
+from .data import dataset_id, Event, read_cmapss, dataset_source
 from .features import WindowFeatures
 from .model import predict
 from .monitoring import DriftDetector
@@ -120,7 +120,7 @@ class Fleet:
                 source = dataset_source(self.data)
                 if source != self.meta['source']:
                     raise ValueError('Replay data and model sources differ')
-                events = read_cmapss(self.data / 'train_FD001.txt', source)
+                events = read_cmapss(self.data / f'train_{dataset_id(self.data)}.txt', source)
                 units = set(self.meta['split_unit_ids']['test'])
                 return sorted((e for e in events if e.unit_id in units), key=lambda e: (e.cycle, e.unit_id))
             rows = await asyncio.to_thread(load)
@@ -161,7 +161,7 @@ async def lifespan(app):
     await stop()
 
 
-app = FastAPI(title='Fleet intelligence · simulated replay', lifespan=lifespan)
+app = FastAPI(title='Simulated turbofan RUL service', lifespan=lifespan)
 
 
 @app.get('/', response_class=HTMLResponse)

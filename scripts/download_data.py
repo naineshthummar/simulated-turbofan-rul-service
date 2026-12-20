@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download NASA-linked C-MAPSS archive; extract only the three FD001 text members."""
+"""Download NASA-linked C-MAPSS archive; extract only the three selected text members."""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +16,6 @@ import zipfile
 NASA_PAGE = 'https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/'
 DEFAULT_URL = 'https://data.nasa.gov/docs/legacy/CMAPSSData.zip'
 KNOWN_ARCHIVE_SHA256 = '74bef434a34db25c7bf72e668ea4cd52afe5f2cf8e44367c55a82bfd91a5a34f'
-EXPECTED = {'train_FD001.txt', 'test_FD001.txt', 'RUL_FD001.txt'}
 MAX_BYTES = 150_000_000
 
 
@@ -35,7 +34,9 @@ def main() -> int:
     source.add_argument('--archive', type=Path, help='Existing downloaded ZIP; records local import provenance')
     parser.add_argument('--output', type=Path, default=Path('data/cmapss'))
     parser.add_argument('--sha256', help='Optional expected archive SHA-256; aborts on mismatch')
+    parser.add_argument('--subset', choices=['FD001', 'FD002'], default='FD001')
     args = parser.parse_args()
+    members = {f'{kind}_{args.subset}.txt' for kind in ('train', 'test', 'RUL')}
     if args.output.exists() and any(args.output.iterdir()):
         parser.error('Output directory must be empty; datasets are never silently overwritten')
     url = args.url or DEFAULT_URL
@@ -68,7 +69,7 @@ def main() -> int:
         with zipfile.ZipFile(archive) as zipped:
             for info in zipped.infolist():
                 name = Path(info.filename).name
-                if name not in EXPECTED:
+                if name not in members:
                     continue
                 if name in found:
                     raise SystemExit(f'Duplicate archive member: {name}')
@@ -78,10 +79,10 @@ def main() -> int:
                 with zipped.open(info) as source_file, (extracted / name).open('wb') as destination:
                     shutil.copyfileobj(source_file, destination)
                 found.add(name)
-        if found != EXPECTED:
-            raise SystemExit(f'Missing FD001 members: {sorted(EXPECTED - found)}')
+        if found != members:
+            raise SystemExit(f'Missing {args.subset} members: {sorted(members - found)}')
         manifest = {
-            'dataset': 'NASA C-MAPSS FD001' if archive_hash == KNOWN_ARCHIVE_SHA256 else 'Unverified C-MAPSS-format data',
+            'dataset': f'NASA C-MAPSS {args.subset}' if archive_hash == KNOWN_ARCHIVE_SHA256 else 'Unverified C-MAPSS-format data',
             'source_kind': 'nasa_cmapss' if archive_hash == KNOWN_ARCHIVE_SHA256 else 'custom',
             'synthetic_fixture': False,
             'simulated': True,
@@ -91,11 +92,11 @@ def main() -> int:
             'archive_sha256': archive_hash,
             'imported_at': datetime.now(timezone.utc).isoformat(),
             'citation': 'A. Saxena and K. Goebel (2008), Turbofan Engine Degradation Simulation Data Set, NASA Ames Prognostics Data Repository.' if archive_hash == KNOWN_ARCHIVE_SHA256 else None,
-            'files': {name: {'sha256': digest(extracted / name), 'bytes': (extracted / name).stat().st_size} for name in sorted(EXPECTED)},
+            'files': {name: {'sha256': digest(extracted / name), 'bytes': (extracted / name).stat().st_size} for name in sorted(members)},
             'note': 'Simulated replay. Only a matching archive checksum establishes NASA provenance.',
         }
         args.output.mkdir(parents=True, exist_ok=True)
-        for name in EXPECTED:
+        for name in members:
             shutil.copyfile(extracted / name, args.output / name)
         (args.output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     print(json.dumps(manifest, indent=2))
