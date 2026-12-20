@@ -101,17 +101,20 @@ def fit_model(train_events, epochs, seed, window, by_condition):
     return model, normalizer, conditions, float(targets.mean())
 
 
-def train(data_dir, artifacts, epochs=25, seed=42, window=None, mlflow_uri=None, max_validation_mae=45.):
+def train(data_dir, artifacts, epochs=25, seed=42, window=None, mlflow_uri=None, max_validation_mae=45.,
+          split_seed=None):
     if epochs < 1 or epochs > 500:
         raise ValueError('epochs must be in [1,500]')
     from .registry import Registry, atomic_json
     data_dir, artifacts = Path(data_dir), Path(artifacts)
     subset = dataset_id(data_dir)
     if window is None:
-        window = 30 if subset == 'FD002' else 60
+        window = 60
     source = dataset_source(data_dir)
     all_events = read_cmapss(data_dir / f'train_{subset}.txt', source)
-    groups = split_units(all_events, seed)
+    if split_seed is None:
+        split_seed = seed
+    groups = split_units(all_events, split_seed)
     train_events = groups['train']
     started = time.monotonic()
     model, normalizer, conditions, constant = fit_model(
@@ -157,7 +160,7 @@ def train(data_dir, artifacts, epochs=25, seed=42, window=None, mlflow_uri=None,
         elif val_mae > champion['metrics']['validation']['unit_held_out_mae']:
             reasons.append('Candidate validation MAE regresses relative to champion')
     metadata = {'subset': subset, 'rul_cap': RUL_CAP, 'version': version, 'source': source, 'simulated_stream': True, 'seed': seed,
-                'epochs': epochs, 'window': window, 'feature_size': 63, 'train_units': split_ids['train'],
+                'split_seed': split_seed, 'epochs': epochs, 'window': window, 'feature_size': 63, 'train_units': split_ids['train'],
                 'split_unit_ids': split_ids, 'split_fingerprint': fingerprint,
                 'normalizer': {'mean': normalizer.mean.tolist(), 'scale': normalizer.scale.tolist()},
                 'conditions': conditions, 'evaluation_policy': policy,
@@ -176,7 +179,7 @@ def train(data_dir, artifacts, epochs=25, seed=42, window=None, mlflow_uri=None,
         mlflow.set_tracking_uri(mlflow_uri)
         mlflow.set_experiment('predictive-intelligence')
         with mlflow.start_run() as run:
-            mlflow.log_params({'evaluation_policy': policy, 'condition_count': len(conditions), 'seed': seed, 'epochs': epochs, 'window': window, 'source': source, 'split_fingerprint': fingerprint})
+            mlflow.log_params({'split_seed': split_seed, 'evaluation_policy': policy, 'condition_count': len(conditions), 'seed': seed, 'epochs': epochs, 'window': window, 'source': source, 'split_fingerprint': fingerprint})
             mlflow.log_metrics({'validation_unit_mae': val_mae, 'internal_test_unit_mae': results['test']['unit_held_out_mae'],
                                 'capped_endpoint_rmse': results['official_test_capped']['endpoint_rmse'],
                                 'capped_nasa_score': results['official_test_capped']['nasa_score'],

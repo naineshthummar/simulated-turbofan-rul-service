@@ -1,0 +1,368 @@
+{
+  "epochs": 25,
+  "rul_cap": 125,
+  "FD001": {
+    "summary": {
+      "validation_mae": {
+        "mean": 6.8831466293334955,
+        "sample_sd": 0.2532305383169675
+      },
+      "validation_alert_precision": {
+        "mean": 0.941509953785694,
+        "sample_sd": 0.01695008131856273
+      },
+      "validation_alert_recall": {
+        "mean": 0.9329032258064516,
+        "sample_sd": 0.018462086908675058
+      },
+      "validation_median_first_alert_lead_cycles": {
+        "mean": 29.8,
+        "sample_sd": 0.8366600265340756
+      },
+      "test_mae": {
+        "mean": 6.8621251678466795,
+        "sample_sd": 0.37898617929712697
+      },
+      "test_alert_precision": {
+        "mean": 0.9608001045160499,
+        "sample_sd": 0.010755517840929475
+      },
+      "test_alert_recall": {
+        "mean": 0.8911827956989248,
+        "sample_sd": 0.017707689333538855
+      },
+      "test_median_first_alert_lead_cycles": {
+        "mean": 27.4,
+        "sample_sd": 1.816590212458495
+      },
+      "official_test_endpoint_mae": {
+        "mean": 10.584960092544556,
+        "sample_sd": 0.21459086314774403
+      },
+      "official_test_endpoint_rmse": {
+        "mean": 14.067630644745948,
+        "sample_sd": 0.2756251950047
+      },
+      "official_test_nasa_score": {
+        "mean": 319.55575996160735,
+        "sample_sd": 48.830472843287424
+      },
+      "official_test_capped_endpoint_mae": {
+        "mean": 9.514960092544555,
+        "sample_sd": 0.21459086314774403
+      },
+      "official_test_capped_endpoint_rmse": {
+        "mean": 12.992747033491812,
+        "sample_sd": 0.34781502129887065
+      },
+      "official_test_capped_nasa_score": {
+        "mean": 293.32587130003157,
+        "sample_sd": 51.29928557995753
+      }
+    },
+    "runs": [
+      {
+        "subset": "FD001",
+        "seed": 42,
+        "split_seed": 42,
+        "window": 60,
+        "split_fingerprint": "14d1724b44defe024769a11a6e4606b4320046e8586f91ccc438bfd9bedc2441",
+        "gate_passed": true,
+        "scores": {
+          "validation_mae": 6.91937886873881,
+          "validation_alert_precision": 0.9431072210065645,
+          "validation_alert_recall": 0.9268817204301075,
+          "validation_median_first_alert_lead_cycles": 30.0,
+          "test_mae": 7.029949267705281,
+          "test_alert_precision": 0.9739952718676123,
+          "test_alert_recall": 0.886021505376344,
+          "test_median_first_alert_lead_cycles": 28.0,
+          "official_test_endpoint_mae": 10.475113806724549,
+          "official_test_endpoint_rmse": 13.889566775066903,
+          "official_test_nasa_score": 307.62678690623034,
+          "official_test_capped_endpoint_mae": 9.405113806724549,
+          "official_test_capped_endpoint_rmse": 12.831005894443797,
+          "official_test_capped_nasa_score": 282.53139573127635
+        }
+      },
+      {
+        "subset": "FD001",
+        "seed": 43,
+        "split_seed": 42,
+        "window": 60,
+        "split_fingerprint": "14d1724b44defe024769a11a6e4606b4320046e8586f91ccc438bfd9bedc2441",
+        "gate_passed": true,
+        "scores": {
+          "validation_mae": 6.895179494222005,
+          "validation_alert_precision": 0.9158110882956879,
+          "validation_alert_recall": 0.9591397849462365,
+          "validation_median_first_alert_lead_cycles": 31.0,
+          "test_mae": 6.661450227101644,
+          "test_alert_precision": 0.9446902654867256,
+          "test_alert_recall": 0.9182795698924732,
+          "test_median_first_alert_lead_cycles": 30.0,
+          "official_test_endpoint_mae": 10.805097346305848,
+          "official_test_endpoint_rmse": 14.534245914191693,
+          "official_test_nasa_score": 403.1395996902216,
+          "official_test_capped_endpoint_mae": 9.735097346305848,
+          "official_test_capped_endpoint_rmse": 13.586369576394052,
+          "official_test_capped_nasa_score": 379.8206405480025
+        }
+      },
+      {
+        "subset": "FD001",
+        "seed": 44,
+        "split_seed": 42,
+        "window": 60,
+        "split_fingerprint": "14d1724b44defe024769a11a6e4606b4320046e8586f91ccc438bfd9bedc2441",
+        "gate_passed": true,
+        "scores": {
+          "validation_mae": 7.242334842681885,
+          "validation_alert_precision": 0.9532293986636972,
+          "validation_alert_recall": 0.9204301075268817,
+          "validation_median_first_alert_lead_cycles": 29.0,
+          "test_mae": 7.4481425285339355,
+          "test_alert_precision": 0.958041958041958,
+          "test_alert_recall": 0.8838709677419355,
+          "test_median_first_alert_lead_cycles": 27.0,
+          "official_test_endpoint_mae": 10.556782822608948,
+          "official_test_endpoint_rmse": 13.937045611757721,
+          "official_test_nasa_score": 283.3003566613398,
+          "official_test_capped_endpoint_mae": 9.486782822608948,
+          "official_test_capped_endpoint_rmse": 12.686837934578422,
+          "official_test_capped_nasa_score": 252.53047250671443
+        }
+      },
+      {
+        "subset": "FD001",
+        "seed": 45,
+        "split_seed": 42,
+        "window": 60,
+        "split_fingerprint": "14d1724b44defe024769a11a6e4606b4320046e8586f91ccc438bfd9bedc2441",
+        "gate_passed": true,
+        "scores": {
+          "validation_mae": 6.826082817713419,
+          "validation_alert_precision": 0.9593679458239278,
+          "validation_alert_recall": 0.9139784946236559,
+          "validation_median_first_alert_lead_cycles": 30.0,
+          "test_mae": 6.515994119644165,
+          "test_alert_precision": 0.9619952494061758,
+          "test_alert_recall": 0.8709677419354839,
+          "test_median_first_alert_lead_cycles": 25.0,
+          "official_test_endpoint_mae": 10.299459948539734,
+          "official_test_endpoint_rmse": 13.877042569520864,
+          "official_test_nasa_score": 317.1544984347395,
+          "official_test_capped_endpoint_mae": 9.229459948539734,
+          "official_test_capped_endpoint_rmse": 12.885952496788414,
+          "official_test_capped_nasa_score": 293.9726032278214
+        }
+      },
+      {
+        "subset": "FD001",
+        "seed": 46,
+        "split_seed": 42,
+        "window": 60,
+        "split_fingerprint": "14d1724b44defe024769a11a6e4606b4320046e8586f91ccc438bfd9bedc2441",
+        "gate_passed": true,
+        "scores": {
+          "validation_mae": 6.53275712331136,
+          "validation_alert_precision": 0.9360341151385928,
+          "validation_alert_recall": 0.9440860215053763,
+          "validation_median_first_alert_lead_cycles": 29.0,
+          "test_mae": 6.655089696248372,
+          "test_alert_precision": 0.9652777777777778,
+          "test_alert_recall": 0.896774193548387,
+          "test_median_first_alert_lead_cycles": 27.0,
+          "official_test_endpoint_mae": 10.788346538543701,
+          "official_test_endpoint_rmse": 14.100252353192559,
+          "official_test_nasa_score": 286.5575581155056,
+          "official_test_capped_endpoint_mae": 9.7183465385437,
+          "official_test_capped_endpoint_rmse": 12.973569265254376,
+          "official_test_capped_nasa_score": 257.77424448634326
+        }
+      }
+    ]
+  },
+  "FD002": {
+    "summary": {
+      "validation_mae": {
+        "mean": 9.780041618836233,
+        "sample_sd": 0.49163756163852873
+      },
+      "validation_alert_precision": {
+        "mean": 0.9260771848526945,
+        "sample_sd": 0.01868668248185316
+      },
+      "validation_alert_recall": {
+        "mean": 0.9108354011579818,
+        "sample_sd": 0.019672827709494824
+      },
+      "validation_median_first_alert_lead_cycles": {
+        "mean": 30.8,
+        "sample_sd": 1.7888543819998317
+      },
+      "test_mae": {
+        "mean": 11.213620694478353,
+        "sample_sd": 0.5155652666751195
+      },
+      "test_alert_precision": {
+        "mean": 0.9271437735971132,
+        "sample_sd": 0.02229412180944101
+      },
+      "test_alert_recall": {
+        "mean": 0.8600496277915632,
+        "sample_sd": 0.02397535452011858
+      },
+      "test_median_first_alert_lead_cycles": {
+        "mean": 28.4,
+        "sample_sd": 2.3021728866442674
+      },
+      "official_test_endpoint_mae": {
+        "mean": 17.299939057173415,
+        "sample_sd": 0.2517756774598345
+      },
+      "official_test_endpoint_rmse": {
+        "mean": 25.228709803771785,
+        "sample_sd": 0.2967050989153102
+      },
+      "official_test_nasa_score": {
+        "mean": 4851.778623571968,
+        "sample_sd": 437.9258101156728
+      },
+      "official_test_capped_endpoint_mae": {
+        "mean": 9.805730562964921,
+        "sample_sd": 0.25177567745983387
+      },
+      "official_test_capped_endpoint_rmse": {
+        "mean": 13.495340075614505,
+        "sample_sd": 0.21419592667069778
+      },
+      "official_test_capped_nasa_score": {
+        "mean": 841.4284646443924,
+        "sample_sd": 155.8360505215449
+      }
+    },
+    "runs": [
+      {
+        "subset": "FD002",
+        "seed": 42,
+        "split_seed": 42,
+        "window": 60,
+        "split_fingerprint": "b4b82bf55f72fb4bea2a3b1ecaf01a672ada017136587b4cf40b66af643a5638",
+        "gate_passed": true,
+        "scores": {
+          "validation_mae": 10.298310952308851,
+          "validation_alert_precision": 0.9220452640402347,
+          "validation_alert_recall": 0.9098428453267163,
+          "validation_median_first_alert_lead_cycles": 31.0,
+          "test_mae": 11.623741956857534,
+          "test_alert_precision": 0.927689594356261,
+          "test_alert_recall": 0.8701406120760959,
+          "test_median_first_alert_lead_cycles": 29.0,
+          "official_test_endpoint_mae": 17.022814074998657,
+          "official_test_endpoint_rmse": 25.158346614672904,
+          "official_test_nasa_score": 4597.242672412773,
+          "official_test_capped_endpoint_mae": 9.528605580790163,
+          "official_test_capped_endpoint_rmse": 13.202280387651935,
+          "official_test_capped_nasa_score": 778.3401808861869
+        }
+      },
+      {
+        "subset": "FD002",
+        "seed": 43,
+        "split_seed": 42,
+        "window": 60,
+        "split_fingerprint": "b4b82bf55f72fb4bea2a3b1ecaf01a672ada017136587b4cf40b66af643a5638",
+        "gate_passed": true,
+        "scores": {
+          "validation_mae": 10.270746218852508,
+          "validation_alert_precision": 0.897537728355838,
+          "validation_alert_recall": 0.9346567411083541,
+          "validation_median_first_alert_lead_cycles": 33.0,
+          "test_mae": 11.710084303831442,
+          "test_alert_precision": 0.8959200666111574,
+          "test_alert_recall": 0.8899917287014061,
+          "test_median_first_alert_lead_cycles": 32.0,
+          "official_test_endpoint_mae": 17.16395288038438,
+          "official_test_endpoint_rmse": 25.464674964636572,
+          "official_test_nasa_score": 4901.468480466323,
+          "official_test_capped_endpoint_mae": 9.669744386175884,
+          "official_test_capped_endpoint_rmse": 13.37436699351493,
+          "official_test_capped_nasa_score": 757.5492719966298
+        }
+      },
+      {
+        "subset": "FD002",
+        "seed": 44,
+        "split_seed": 42,
+        "window": 60,
+        "split_fingerprint": "b4b82bf55f72fb4bea2a3b1ecaf01a672ada017136587b4cf40b66af643a5638",
+        "gate_passed": true,
+        "scores": {
+          "validation_mae": 9.189274628957113,
+          "validation_alert_precision": 0.9273504273504274,
+          "validation_alert_recall": 0.8974358974358975,
+          "validation_median_first_alert_lead_cycles": 31.0,
+          "test_mae": 10.422835998046093,
+          "test_alert_precision": 0.9181818181818182,
+          "test_alert_recall": 0.8354011579818031,
+          "test_median_first_alert_lead_cycles": 27.0,
+          "official_test_endpoint_mae": 17.219861431931896,
+          "official_test_endpoint_rmse": 24.73964716658022,
+          "official_test_nasa_score": 4299.972675598752,
+          "official_test_capped_endpoint_mae": 9.725652937723403,
+          "official_test_capped_endpoint_rmse": 13.733590537979962,
+          "official_test_capped_nasa_score": 1115.8895411212807
+        }
+      },
+      {
+        "subset": "FD002",
+        "seed": 45,
+        "split_seed": 42,
+        "window": 60,
+        "split_fingerprint": "b4b82bf55f72fb4bea2a3b1ecaf01a672ada017136587b4cf40b66af643a5638",
+        "gate_passed": true,
+        "scores": {
+          "validation_mae": 9.46851329314403,
+          "validation_alert_precision": 0.93561872909699,
+          "validation_alert_recall": 0.9255583126550868,
+          "validation_median_first_alert_lead_cycles": 31.0,
+          "test_mae": 11.246575807913755,
+          "test_alert_precision": 0.9383928571428571,
+          "test_alert_recall": 0.869313482216708,
+          "test_median_first_alert_lead_cycles": 28.0,
+          "official_test_endpoint_mae": 17.42356301274539,
+          "official_test_endpoint_rmse": 25.388264908715726,
+          "official_test_nasa_score": 4996.537237267521,
+          "official_test_capped_endpoint_mae": 9.929354518536895,
+          "official_test_capped_endpoint_rmse": 13.656675494184288,
+          "official_test_capped_nasa_score": 814.2019092099988
+        }
+      },
+      {
+        "subset": "FD002",
+        "seed": 46,
+        "split_seed": 42,
+        "window": 60,
+        "split_fingerprint": "b4b82bf55f72fb4bea2a3b1ecaf01a672ada017136587b4cf40b66af643a5638",
+        "gate_passed": true,
+        "scores": {
+          "validation_mae": 9.673363000918657,
+          "validation_alert_precision": 0.9478337754199824,
+          "validation_alert_recall": 0.8866832092638545,
+          "validation_median_first_alert_lead_cycles": 28.0,
+          "test_mae": 11.064865405742939,
+          "test_alert_precision": 0.9555345316934721,
+          "test_alert_recall": 0.8354011579818031,
+          "test_median_first_alert_lead_cycles": 26.0,
+          "official_test_endpoint_mae": 17.66950388580676,
+          "official_test_endpoint_rmse": 25.3926153642535,
+          "official_test_nasa_score": 5463.67205211447,
+          "official_test_capped_endpoint_mae": 10.175295391598263,
+          "official_test_capped_endpoint_rmse": 13.509786964741412,
+          "official_test_capped_nasa_score": 741.1614200078657
+        }
+      }
+    ]
+  }
+}

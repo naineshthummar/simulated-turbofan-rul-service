@@ -58,7 +58,8 @@ def main():
     demo.add_argument('--units', type=int, default=30)
     training = commands.add_parser('train')
     training.add_argument('--epochs', type=int, default=25)
-    training.add_argument('--window', type=int, help='Default 60 for FD001, 30 for FD002')
+    training.add_argument('--window', type=int, help='Default 60 cycles for both fleets')
+    training.add_argument('--split-seed', type=int, help='Engine split seed (defaults to --seed)')
     training.add_argument('--mlflow-uri')
     for command in (demo, training):
         command.add_argument('--seed', type=int, default=42)
@@ -84,7 +85,7 @@ def main():
     elif args.command == 'train':
         from .model import train
         metadata = train(args.data, args.artifacts, epochs=args.epochs, seed=args.seed,
-                         window=args.window, mlflow_uri=args.mlflow_uri)
+                         window=args.window, mlflow_uri=args.mlflow_uri, split_seed=args.split_seed)
         result = {k: metadata[k] for k in ('version', 'source', 'metrics', 'gate')}
     elif args.command == 'consume':
         return consume(args)
